@@ -615,19 +615,20 @@ button {
 .help-tip-pop {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 10px);
-  transform: translateX(-50%) translateY(4px);
-  width: 300px;
+  top: calc(100% + 10px);
+  transform: translateX(-50%) translateY(-4px);
+  width: 344px;
   max-width: calc(100vw - 48px);
-  padding: 14px 16px;
+  padding: 15px 17px;
   border-radius: 10px;
   background: var(--ink);
   color: #f4f4f6;
-  font-size: 12.5px;
+  font-size: 12.8px;
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 1.68;
   text-align: left;
-  box-shadow: 0 12px 28px rgba(20, 20, 22, 0.18);
+  white-space: pre-line;
+  box-shadow: 0 14px 32px rgba(20, 20, 22, 0.2);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -638,19 +639,19 @@ button {
 .help-tip-pop::after {
   content: '';
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
   border: 6px solid transparent;
-  border-top-color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 .help-tip-pop strong {
   display: block;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--point);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .help-tip:hover .help-tip-pop,
