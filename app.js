@@ -1,5 +1,51 @@
 const TARGET_EMAIL = 'asiagraphy.kr@gmail.com';
-const STORAGE_KEY = 'tanni-geo-checklist-state-v1';
+const STORAGE_KEY = 'tanni-geo-checklist-state-v2';
+
+// Official TANNI vector logotype extracted from Figma `TANNI for Jenny` (0:1, node 4:4)
+function tanniLogoSvg(className = 'tanni-logo') {
+  return `<svg class="${className}" viewBox="0 0 479 139" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TANNI">
+    <path d="M67.0903 34.8009V124.126L67.283 138.24H25.7142L25.909 124.126V34.8009H0V0H92.9993V34.8009H67.0903Z" fill="currentColor"/>
+    <path d="M132.478 93.3847H149.301L141.375 48.5294H140.407L132.478 93.3847ZM199.376 138.24H157.227L154.521 123.353H127.453L124.94 138.24H84.7241L117.399 0H166.508L199.376 138.24Z" fill="currentColor"/>
+    <path d="M208.268 124.126V14.1139L208.075 0H242.491L266.852 56.2629H267.819V18.1734L267.625 0H305.134L304.941 14.1139V124.126L305.134 138.24H270.333L245.97 82.1698H245.004V120.067L245.197 138.24H208.075L208.268 124.126Z" fill="currentColor"/>
+    <path d="M322.723 124.126V14.1139L322.53 0H356.946L381.307 56.2629H382.272V18.1734L382.077 0H419.589L419.394 14.1139V124.126L419.589 138.24H384.786L360.425 82.1698H359.459V120.067L359.652 138.24H322.53L322.723 124.126Z" fill="currentColor"/>
+    <path d="M478.361 0L478.168 14.1139V124.126L478.361 138.24H436.985L437.178 124.126V14.1139L436.985 0H478.361Z" fill="currentColor"/>
+  </svg>`;
+}
+
+const HELP_TIPS = {
+  q1Public: {
+    title: '정책 페이지까지 공개하는 이유',
+    body: '배송·반품·보증 정책을 함께 열어 두면, 구매 직전 고객이 AI에게 “홍콩 외 해외 배송이나 반품이 되나요?”라고 물었을 때 정확히 답해 주어 구매 전환에 큰 도움이 됩니다.',
+  },
+  q1Training: {
+    title: '나중에 변경할 수 있나요?',
+    body: '검색 추천과 질문 응답은 유지되며 ‘원문 학습’만 선택합니다. 처음에 학습을 닫았다가 나중에 여는 것은 자유롭지만, 이미 학습된 과거 내용은 소급 삭제가 어렵습니다. 인지도 확산이 우선이면 모두 허용, 원문 보호가 우선이면 학습 제외가 안전합니다.',
+  },
+  q4Order: {
+    title: 'AI 탐색 순서란 무엇인가요?',
+    body: 'AI가 tanni.house에 처음 도착했을 때 가장 먼저 읽는 공식 브랜드 안내서(/llms.txt)의 목차 순서를 정합니다. 브랜드 스토리와 감성을 먼저 전할지, 제품 라인업을 먼저 보여 줄지 골라 주세요.',
+  },
+  q5Preorder: {
+    title: '품절과 구분해 안내하는 이유',
+    body: '출시 예정 컬러나 예약 판매(프리오더) 상품을 일반 품절과 구분해 두지 않으면 AI가 고객에게 “현재 품절이라 구매할 수 없다”고 잘못 안내할 수 있습니다.',
+  },
+  q6Reader: {
+    title: 'Q.06과 Q.07은 어떻게 다른가요?',
+    body: 'Q.06은 AI가 페이지 ‘하나’를 열었을 때 메뉴·장식 코드 없이 내용만 정확히 읽게 하는 깔끔한 문서 버전입니다. 1번을 고르시면 무료 요금제에서도 표준 규격으로 직접 구현해 드리며, 추후 Cloudflare Pro로 전환해도 충돌 없이 이어집니다.',
+  },
+  q7Search: {
+    title: 'AI 전용 사이트 내 검색 안내',
+    body: 'Q.06이 개별 페이지용 문서라면, Q.07은 사이트 전체에서 브랜드 스토리·저널·FAQ·정책 답을 자연어로 바로 찾아가는 ‘안내 데스크’입니다. 자주 바뀌는 가격과 재고는 실시간 스토어 데이터로 분리해 정확도를 지킵니다.',
+  },
+  q8Locale: {
+    title: '사이트에 언어 전환이 있는데 왜 주소를 나누나요?',
+    body: '언어 전환 버튼이 있어도 주소(URL)가 하나뿐이면 검색엔진과 AI는 기본 언어인 영어 화면 위주로만 수집합니다. /zh-hk/ 주소를 나누면 영어 노출은 그대로 유지되면서 번체·광둥어 질문에도 함께 추천됩니다.',
+  },
+  q9Global: {
+    title: '지금 1차 오픈에 부담이 생기나요?',
+    body: 'ChatGPT·Gemini 대화창에서 상품을 찾고 바로 결제로 이어지는 AI 쇼핑은 현재 미국·캐나다·호주 스토어부터 순차 지원 중입니다. 홍콩 1차 오픈에서는 일정에 무리 없는 표준 상품 주소·안내 형식(뼈대)만 가볍게 맞춰 두거나, 확장 시점에 한 번에 준비하실 수 있습니다.',
+  },
+};
 
 const PUBLIC_AREA_OPTIONS = [
   { id: 'products', label: '상품 페이지 & 컬렉션 — 제품명 · 가격 · 소재 · 치수 · 컬러 옵션' },
@@ -46,25 +92,25 @@ const PREORDER_OPTIONS = [
 ];
 
 const READER_OPTIONS = [
-  { id: 'apply-core', label: '상품·컬렉션·저널·FAQ·정책 핵심 페이지에 AI 전용 읽기 화면 적용', rec: true },
-  { id: 'seo-first', label: '1차 오픈에는 기본 SEO·구조화 데이터만 적용 후 추후 도입' },
-  { id: 'cf-pro', label: '추후 Cloudflare Pro 전환 시 자동 변환 기능과 함께 적용' },
+  { id: 'apply-core', label: '1차 오픈부터 바로 적용 — 핵심 페이지(상품·저널·FAQ·정책)에 AI 전용 문서 제공', rec: true },
+  { id: 'seo-first', label: '1차 오픈은 기본 SEO로 시작하고, 운영 중 필요할 때 나중에 추가' },
+  { id: 'cf-pro', label: '추후 유료 요금제(Cloudflare Pro) 전환 시 자동 변환 기능과 함께 도입' },
 ];
 
 const SEARCH_OPTIONS = [
-  { id: 'open-together', label: '브랜드 스토리·저널·FAQ·정책 중심으로 함께 오픈', rec: true },
-  { id: 'open-later', label: '1차 오픈 이후 저널·FAQ 콘텐츠가 쌓이면 오픈' },
-  { id: 'not-needed', label: '당장은 불필요' },
+  { id: 'open-together', label: '1차 오픈부터 함께 적용 — 스토리·저널·FAQ·정책을 AI가 바로 검색하도록 오픈', rec: true },
+  { id: 'open-later', label: '오픈 후 저널·FAQ 글이 충분히 쌓인 시점에 적용' },
+  { id: 'not-needed', label: '지금은 적용하지 않음 (기본 페이지 탐색만 사용)' },
 ];
 
 const LOCALE_OPTIONS = [
-  { id: 'split-url', label: '언어별 주소(/zh-hk/ 등)를 나누어 현지어 검색·AI 답변에도 별도 노출', rec: true },
-  { id: 'single-en', label: '단일 주소로 유지하고 영어 중심 검색·AI 노출부터 시작' },
+  { id: 'split-url', label: '영어 + 번체·광둥어 모두 노출 — 언어별 주소(/zh-hk/)를 나누어 현지어 AI 질문에도 추천', rec: true },
+  { id: 'single-en', label: '1차 오픈은 영어 중심으로 먼저 노출 — 단일 주소로 시작하고 현지어 검색은 추후 확장' },
 ];
 
 const GLOBAL_OPTIONS = [
-  { id: 'prep-skeleton', label: '1차 홍콩 오픈 일정에 무리 없는 선에서 표준 상품 주소·안내 뼈대만 미리 준비', rec: true },
-  { id: 'prep-later', label: '글로벌 확장 시점이 정해졌을 때 별도 준비' },
+  { id: 'prep-skeleton', label: '1차 오픈에 기본 뼈대만 미리 준비 — 표준 상품 주소·안내 형식만 가볍게 반영', rec: true },
+  { id: 'prep-later', label: '글로벌 확장 시점이 정해졌을 때 한 번에 준비 — 1차 오픈은 홍콩 스토어 운영에 집중' },
 ];
 
 const SAFETY_DEFAULTS = [
@@ -76,12 +122,15 @@ const SAFETY_DEFAULTS = [
 ];
 
 const CHANGE_STEPS = [
-  ['01', '바꾸고 싶은 방향 한 줄', '예: “다음 달부터 저널 글은 AI 학습을 막고 싶어요”, “새 캠페인 페이지는 검색에서 빼 주세요”, “브랜드 소개 문구를 고쳐 주세요”'],
+  ['01', '바꾸고 싶은 방향 한 줄', '예: “다음 달부터 저널 글은 AI 학습을 막고 싶어요”, “새 캠페인 페이지는 검색에서 빼 주세요”, “브랜드 소개 문구를 이렇게 고쳐 주세요”'],
   ['02', '적용 대상과 원하시는 시점', '예: 사이트 전체 / 특정 저널이나 상품 / 다음 신상품 출시 전까지'],
   ['03', '바뀐 뒤 기대하시는 모습', '예: “ChatGPT에서 우리 브랜드 설명이 새 문구대로 나오면 좋겠어요”'],
 ];
 
-const TOTAL_FORM_STEPS = 7; // Steps 1..7 are form steps; 0 = Guide; 8 = Done
+const STEP_WELCOME = -1;
+const STEP_GUIDE = 0;
+const TOTAL_FORM_STEPS = 7; // 1..7 = Survey steps
+const STEP_DONE = 8;
 
 function todayIso() {
   const d = new Date();
@@ -127,12 +176,27 @@ function loadAnswers() {
   }
 }
 
+function hasSavedProgress(a) {
+  return Boolean(
+    a.responder.trim() ||
+    a.q1Public.length ||
+    a.q1Training ||
+    a.q4Order ||
+    a.q5Focus.length ||
+    a.q5Preorder ||
+    a.q6Reader ||
+    a.q7Search ||
+    a.q8Locale ||
+    a.q9Global
+  );
+}
+
 const state = {
-  mode: 'step', // 'step' | 'all'
-  step: 0,      // 0 = Guide, 1..7 = Survey steps, 8 = Submitted Done
+  mode: 'step',       // 'step' | 'all'
+  step: STEP_WELCOME, // -1 = Welcome, 0 = Guide, 1..7 = Survey, 8 = Done
   answers: loadAnswers(),
   submitting: false,
-  submitResult: null, // { ok: boolean, message: string }
+  submitResult: null, // { ok: boolean, kind: 'sent' | 'activate' | 'error' }
 };
 
 function saveAnswers() {
@@ -153,8 +217,26 @@ function checkIconSvg() {
   return `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
+function largeCheckSvg() {
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 12.4L10 16.9L18.5 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
 function arrowRightSvg() {
   return `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function renderHelpTip(key) {
+  const tip = HELP_TIPS[key];
+  if (!tip) return '';
+  return `
+    <span class="help-tip" data-help-tip="${key}">
+      <button type="button" class="help-tip-btn" aria-label="${esc(tip.title)} 상세 설명 보기" aria-expanded="false">?</button>
+      <span class="help-tip-pop" role="tooltip">
+        <strong>${esc(tip.title)}</strong>
+        ${esc(tip.body)}
+      </span>
+    </span>
+  `;
 }
 
 function showToast(msg) {
@@ -167,7 +249,120 @@ function showToast(msg) {
 }
 
 // =========================================================================
-// Markdown Generator (exact structured .md ready for project docs & email)
+// Required-Field Validation (Per Step & Full Survey)
+// =========================================================================
+function getStepMissingKeys(step) {
+  const a = state.answers;
+  const missing = [];
+  if (step === 1) {
+    if (!a.responder.trim()) missing.push({ key: 'responder', msg: '담당자 성함 또는 닉네임을 입력해 주세요.' });
+    if (a.q1Public.length === 0) missing.push({ key: 'q1Public', msg: '필수 항목입니다. 공개할 영역을 하나 이상 선택해 주세요.' });
+  } else if (step === 2) {
+    if (!a.q1Training) missing.push({ key: 'q1Training', msg: '필수 항목입니다. AI 학습 범위를 선택해 주세요.' });
+  } else if (step === 3) {
+    if (!a.q4Order) missing.push({ key: 'q4Order', msg: '필수 항목입니다. AI 탐색 순서를 선택해 주세요.' });
+  } else if (step === 4) {
+    if (a.q5Focus.length === 0) {
+      missing.push({ key: 'q5Focus', msg: '필수 항목입니다. 강조할 상품 정보를 하나 이상 선택해 주세요.' });
+    } else if (a.q5Focus.includes('other') && !a.q5FocusOther.trim()) {
+      missing.push({ key: 'q5Focus', msg: '‘기타 강조 포인트’의 내용을 입력해 주세요.' });
+    }
+    if (!a.q5Preorder) {
+      missing.push({ key: 'q5Preorder', msg: '필수 항목입니다. 출시 예정·프리오더 안내 방식을 선택해 주세요.' });
+    } else if (a.q5Preorder === 'custom-copy' && !a.q5PreorderCustom.trim()) {
+      missing.push({ key: 'q5Preorder', msg: '‘별도 강조할 안내 문구’의 내용을 입력해 주세요.' });
+    }
+  } else if (step === 5) {
+    if (!a.q6Reader) missing.push({ key: 'q6Reader', msg: '필수 항목입니다. AI 전용 읽기 화면 옵션을 선택해 주세요.' });
+    if (!a.q7Search) missing.push({ key: 'q7Search', msg: '필수 항목입니다. AI 전용 사이트 내 검색 옵션을 선택해 주세요.' });
+  } else if (step === 6) {
+    if (!a.q8Locale) missing.push({ key: 'q8Locale', msg: '필수 항목입니다. 홍콩 현지 언어 AI 노출 방식을 선택해 주세요.' });
+    if (!a.q9Global) missing.push({ key: 'q9Global', msg: '필수 항목입니다. 글로벌 AI 쇼핑 대비 방식을 선택해 주세요.' });
+  }
+  return missing;
+}
+
+function applyInvalidFeedback(missingList) {
+  const main = document.getElementById('app-main');
+  let firstEl = null;
+
+  for (const { key, msg } of missingList) {
+    const target = main.querySelector(`[data-validate="${key}"]`);
+    if (!target) continue;
+    if (!firstEl) firstEl = target;
+
+    const isField = target.classList.contains('field-group');
+    const errEl = target.querySelector('.field-error-msg');
+    if (errEl) errEl.textContent = msg;
+
+    if (isField) {
+      target.classList.add('is-field-invalid');
+    } else {
+      target.classList.add('is-invalid');
+    }
+
+    // Re-trigger shake animation cleanly on every failed attempt
+    target.classList.remove('is-shaking');
+    void target.offsetWidth;
+    target.classList.add('is-shaking');
+  }
+
+  if (firstEl) {
+    firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const textInput = firstEl.querySelector('input[type="text"]');
+    if (textInput && firstEl.getAttribute('data-validate') === 'responder') {
+      setTimeout(() => textInput.focus({ preventScroll: true }), 260);
+    }
+  }
+
+  showToast('필수 항목을 확인해 주세요.');
+}
+
+function clearInvalid(key) {
+  const main = document.getElementById('app-main');
+  const target = main?.querySelector(`[data-validate="${key}"]`);
+  if (!target) return;
+  target.classList.remove('is-invalid', 'is-field-invalid', 'is-shaking');
+}
+
+function validateBeforeAdvance(currentStep) {
+  const missing = getStepMissingKeys(currentStep);
+  if (missing.length > 0) {
+    applyInvalidFeedback(missing);
+    return false;
+  }
+  return true;
+}
+
+function validateAllBeforeSubmit() {
+  if (state.mode === 'all') {
+    const allMissing = [];
+    for (let s = 1; s <= TOTAL_FORM_STEPS; s++) {
+      allMissing.push(...getStepMissingKeys(s));
+    }
+    if (allMissing.length > 0) {
+      applyInvalidFeedback(allMissing);
+      return false;
+    }
+    return true;
+  }
+
+  for (let s = 1; s <= TOTAL_FORM_STEPS; s++) {
+    const missing = getStepMissingKeys(s);
+    if (missing.length > 0) {
+      if (state.step !== s) {
+        state.step = s;
+        render(false);
+      }
+      applyInvalidFeedback(missing);
+      return false;
+    }
+  }
+  return true;
+}
+
+// =========================================================================
+// Structured Background Payload Generator (sent silently to TARGET_EMAIL)
 // =========================================================================
 function generateMarkdown() {
   const a = state.answers;
@@ -263,6 +458,232 @@ ${valOrDash(a.memo)}
 }
 
 // =========================================================================
+// Structured Items Builder (Shared by @media print AND real A4 PDF Blob)
+// =========================================================================
+function buildSummaryItems() {
+  const a = state.answers;
+  const pickMulti = (opts, ids) => {
+    const lines = opts
+      .filter((o) => ids.includes(o.id))
+      .map((o) => {
+        const extra = o.hasInput && a[o.inputKey]?.trim() ? ` — ${a[o.inputKey].trim()}` : '';
+        return `• ${o.label}${extra}`;
+      });
+    return lines.length ? lines.join('\n') : '(미선택)';
+  };
+  const pickSingle = (opts, id) => {
+    const o = opts.find((x) => x.id === id);
+    if (!o) return '(미선택)';
+    const extra = o.hasInput && a[o.inputKey]?.trim() ? ` — ${a[o.inputKey].trim()}` : '';
+    return `${o.label}${extra}`;
+  };
+  const valOr = (v) => (v && v.trim() ? v.trim() : '(미기재)');
+
+  return {
+    date: a.date || todayIso(),
+    responder: valOr(a.responder),
+    items: [
+      ['Q.01-A · AI에 기본 공개할 영역', pickMulti(PUBLIC_AREA_OPTIONS, a.q1Public)],
+      ['Q.01-B · 브랜드 글 · 저널 원문의 AI 학습 범위', pickSingle(TRAINING_OPTIONS, a.q1Training)],
+      ['Q.02 · AI 안내에서 제외할 페이지', valOr(a.q2Exclude)],
+      [
+        'Q.03 · 브랜드 핵심 키워드 & 피하고 싶은 표현',
+        `꼭 들어가면 좋은 키워드: ${valOr(a.q3Keywords)}\n피하고 싶은 표현: ${valOr(a.q3Avoid)}`,
+      ],
+      ['Q.04 · AI 탐색 순서 및 저널(Explore) 비중', pickSingle(ORDER_OPTIONS, a.q4Order)],
+      [
+        'Q.05 · 상품 설명 강조 포인트 & 프리오더 안내',
+        `강조할 정보:\n${pickMulti(PRODUCT_FOCUS_OPTIONS, a.q5Focus)}\n\n프리오더 안내:\n${pickSingle(PREORDER_OPTIONS, a.q5Preorder)}`,
+      ],
+      ['Q.06 · AI 전용 읽기 화면', pickSingle(READER_OPTIONS, a.q6Reader)],
+      ['Q.07 · AI 전용 사이트 내 검색', pickSingle(SEARCH_OPTIONS, a.q7Search)],
+      ['Q.08 · 홍콩 현지 언어(광둥어·번체) AI 노출', pickSingle(LOCALE_OPTIONS, a.q8Locale)],
+      ['Q.09 · 글로벌 AI 쇼핑 에이전트 사전 대비', pickSingle(GLOBAL_OPTIONS, a.q9Global)],
+      [
+        'Q.10 · AI 추천 대표 질문',
+        `1. ${valOr(a.q10Prompt1)}\n2. ${valOr(a.q10Prompt2)}\n3. ${valOr(a.q10Prompt3)}`,
+      ],
+      ['MEMO · 궁금한 점 및 메모', valOr(a.memo)],
+    ],
+  };
+}
+
+// =========================================================================
+// Human-Readable A4 Print Summary (visible ONLY in @media print)
+// =========================================================================
+function renderPrintSummary() {
+  const { date, responder, items } = buildSummaryItems();
+  return `
+    <section class="print-sheet" aria-hidden="true">
+      <div class="print-head">
+        ${tanniLogoSvg('tanni-logo tanni-logo-print')}
+        <div class="print-head-meta">
+          <div>작성일: ${esc(date)}</div>
+          <div>담당자: ${esc(responder)}</div>
+        </div>
+      </div>
+      <h1 class="print-doc-title">AI 검색 · 추천(GEO) 설정 체크리스트 응답</h1>
+      ${items
+        .map(
+          ([q, ans]) => `
+            <div class="print-section">
+              <div class="print-q">${esc(q)}</div>
+              <div class="print-a">${esc(ans)}</div>
+            </div>
+          `
+        )
+        .join('')}
+    </section>
+  `;
+}
+
+// =========================================================================
+// Client-Side Real A4 PDF Blob Generator (Clean Multi-Page, No Card Splits)
+// =========================================================================
+async function generatePdfBlob() {
+  const html2canvasFn = window.html2canvas;
+  const jsPdfCtor = window.jspdf?.jsPDF;
+  if (!html2canvasFn || !jsPdfCtor) return null;
+
+  if (document.fonts?.ready) {
+    await document.fonts.ready.catch(() => {});
+  }
+
+  const { date, responder, items } = buildSummaryItems();
+
+  // Exact A4 ratio at 96dpi: 794 x 1123 px
+  const PAGE_W = 794;
+  const PAGE_H = 1123;
+  const PAD_X = 52;
+  const PAD_Y = 48;
+  const CONTENT_MAX_H = PAGE_H - PAD_Y * 2 - 40; // Reserve 40px for page footer
+
+  const host = document.createElement('div');
+  host.style.cssText = [
+    'position: fixed',
+    'left: -12000px',
+    'top: 0',
+    `width: ${PAGE_W}px`,
+    'background: #ffffff',
+    'color: #141416',
+    "font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+    'word-break: keep-all',
+    'overflow-wrap: break-word',
+    'z-index: -1',
+  ].join(';');
+  document.body.appendChild(host);
+
+  try {
+    const createHeaderEl = (isFirst) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'margin-bottom: 18px;';
+      wrap.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1.5px solid #141416;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <svg width="62" height="18" viewBox="0 0 479 139" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M67.0903 34.8009V124.126L67.283 138.24H25.7142L25.909 124.126V34.8009H0V0H92.9993V34.8009H67.0903Z" fill="#141416"/>
+              <path d="M132.478 93.3847H149.301L141.375 48.5294H140.407L132.478 93.3847ZM199.376 138.24H157.227L154.521 123.353H127.453L124.94 138.24H84.7241L117.399 0H166.508L199.376 138.24Z" fill="#141416"/>
+              <path d="M208.268 124.126V14.1139L208.075 0H242.491L266.852 56.2629H267.819V18.1734L267.625 0H305.134L304.941 14.1139V124.126L305.134 138.24H270.333L245.97 82.1698H245.004V120.067L245.197 138.24H208.075L208.268 124.126Z" fill="#141416"/>
+              <path d="M322.723 124.126V14.1139L322.53 0H356.946L381.307 56.2629H382.272V18.1734L382.077 0H419.589L419.394 14.1139V124.126L419.589 138.24H384.786L360.425 82.1698H359.459V120.067L359.652 138.24H322.53L322.723 124.126Z" fill="#141416"/>
+              <path d="M478.361 0L478.168 14.1139V124.126L478.361 138.24H436.985L437.178 124.126V14.1139L436.985 0H478.361Z" fill="#141416"/>
+            </svg>
+            <span style="display:inline-block;padding:4px 8px;border-radius:4px;background:#EFF178;color:#141416;font-size:10px;font-weight:700;letter-spacing:0.02em;">GEO CHECKLIST</span>
+          </div>
+          <div style="text-align:right;font-size:11px;color:#66666C;line-height:1.5;">
+            <div>작성일: ${esc(date)}</div>
+            <div>담당자: ${esc(responder)}</div>
+          </div>
+        </div>
+        ${isFirst ? '<div style="font-size:19px;font-weight:700;color:#141416;margin-top:16px;letter-spacing:-0.02em;">AI 검색 · 추천(GEO) 설정 체크리스트 응답</div>' : ''}
+      `;
+      return wrap;
+    };
+
+    const createCardEl = (q, ans) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#F7F7F8;border:1px solid #E8E8EC;border-radius:10px;padding:14px 16px;margin-bottom:12px;';
+      card.innerHTML = `
+        <div style="font-size:12.5px;font-weight:700;color:#141416;margin-bottom:6px;line-height:1.45;">${esc(q)}</div>
+        <div style="font-size:12px;line-height:1.65;color:#2E2E33;white-space:pre-line;">${esc(ans)}</div>
+      `;
+      return card;
+    };
+
+    const makePageShell = (isFirst) => {
+      const pageEl = document.createElement('div');
+      pageEl.style.cssText = [
+        `width: ${PAGE_W}px`,
+        `height: ${PAGE_H}px`,
+        `padding: ${PAD_Y}px ${PAD_X}px`,
+        'background: #ffffff',
+        'box-sizing: border-box',
+        'position: relative',
+        'display: flex',
+        'flex-direction: column',
+      ].join(';');
+      const bodyEl = document.createElement('div');
+      bodyEl.appendChild(createHeaderEl(isFirst));
+      pageEl.appendChild(bodyEl);
+      host.appendChild(pageEl);
+      return { pageEl, bodyEl };
+    };
+
+    // Paginate cleanly without splitting any card across pages
+    const pages = [];
+    let current = makePageShell(true);
+    pages.push(current);
+
+    for (const [q, ans] of items) {
+      const card = createCardEl(q, ans);
+      current.bodyEl.appendChild(card);
+      if (current.bodyEl.offsetHeight > CONTENT_MAX_H && current.bodyEl.children.length > 2) {
+        current.bodyEl.removeChild(card);
+        current = makePageShell(false);
+        pages.push(current);
+        current.bodyEl.appendChild(card);
+      }
+    }
+
+    // Add clean page numbers at bottom of each A4 sheet
+    const totalPages = pages.length;
+    pages.forEach(({ pageEl }, idx) => {
+      const footer = document.createElement('div');
+      footer.style.cssText = [
+        'position: absolute',
+        `left: ${PAD_X}px`,
+        `right: ${PAD_X}px`,
+        'bottom: 28px',
+        'display: flex',
+        'justify-content: space-between',
+        'font-size: 10px',
+        'color: #96969A',
+        'border-top: 1px solid #ECECEF',
+        'padding-top: 10px',
+      ].join(';');
+      footer.innerHTML = `<span>TANNI · GEO Checklist Response</span><span>${String(idx + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}</span>`;
+      pageEl.appendChild(footer);
+    });
+
+    const doc = new jsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    for (let i = 0; i < pages.length; i++) {
+      const canvas = await html2canvasFn(pages[i].pageEl, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+      });
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      if (i > 0) doc.addPage();
+      doc.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    }
+
+    return doc.output('blob');
+  } finally {
+    host.remove();
+  }
+}
+
+// =========================================================================
 // Render Helpers for Questions
 // =========================================================================
 function renderCheckboxRows(field, options, selectedArr) {
@@ -317,11 +738,51 @@ function renderRadioRows(field, options, selectedVal) {
     .join('');
 }
 
+// =========================================================================
+// Views: Welcome (-1), Guide (0), Survey (1..7 / All), Done (8)
+// =========================================================================
+function renderWelcomeView() {
+  const resumed = hasSavedProgress(state.answers);
+  return `
+    <div class="step-view welcome-screen">
+      <div class="welcome-logo-wrap">
+        ${tanniLogoSvg('tanni-logo tanni-logo-welcome')}
+      </div>
+      <div class="welcome-badge">
+        <span class="pill pill-point">GEO CHECKLIST</span>
+      </div>
+      <h1 class="welcome-title">안녕하세요, TANNI 팀.<br />AI 검색 · 추천 방향을 함께 정해 볼까요?</h1>
+      <p class="welcome-desc">
+        ChatGPT나 Perplexity 같은 AI가 고객에게 TANNI를 소개할 때,
+        어디까지 보여 주고 어떤 결로 설명할지 편하게 선택해 주시는 체크리스트입니다.
+      </p>
+      <div class="welcome-meta">
+        <span class="meta-chip"><span class="meta-chip-dot"></span>소요 시간 약 2~3분</span>
+        <span class="meta-chip"><span class="meta-chip-dot"></span>중간 자동 저장</span>
+        <span class="meta-chip"><span class="meta-chip-dot"></span>오픈 후 변경 가능</span>
+      </div>
+      <div class="welcome-cta-group">
+        <button type="button" id="btn-welcome-start" class="btn btn-primary btn-start-lg">
+          <span>${resumed ? '이어서 시작하기' : '시작하기'}</span>
+          ${arrowRightSvg()}
+        </button>
+        <button type="button" id="btn-welcome-skip-guide" class="welcome-sub-link">
+          1분 가이드 건너뛰고 바로 체크하기
+        </button>
+        ${resumed ? '<p class="welcome-resume-note">이전에 작성하던 응답이 자동으로 저장되어 있습니다.</p>' : ''}
+      </div>
+    </div>
+  `;
+}
+
 function renderGuideView() {
   return `
     <div class="step-view">
       <section class="hero-block">
-        <div><span class="pill pill-point">CONCEPT GUIDE</span></div>
+        <div class="hero-top-row">
+          <span class="pill pill-point">CONCEPT GUIDE</span>
+          <button type="button" id="btn-guide-skip" class="welcome-sub-link">바로 체크리스트로 이동 →</button>
+        </div>
         <h1 class="hero-title">한눈에 보는 SEO와 GEO</h1>
         <p class="hero-desc">검색엔진(SEO)과 AI 검색(GEO)의 차이를 1분 안에 이해할 수 있도록 정리했습니다.</p>
       </section>
@@ -396,7 +857,7 @@ function renderGuideView() {
         <section class="card">
           <div class="card-title-group">
             <h2 class="card-title">기본 제공 사항</h2>
-            <p class="card-sub">별도로 체크하지 않으셔도 기본으로 함께 적용되는 5가지 항목입니다.</p>
+            <p class="card-sub">별도로 체크하지 않으셔도 기본으로 함께 적용해 드리는 5가지 항목입니다.</p>
           </div>
           <div class="card-divider"></div>
           <div class="safety-list">
@@ -416,15 +877,15 @@ function renderGuideView() {
 
         <section class="card card-white">
           <div class="card-title-group">
-            <h2 class="card-title">운영 중 GEO 전략을 바꾸고 싶을 때</h2>
-            <p class="card-sub">어려운 기술 용어를 고민하지 마시고 평소 소통 채널(ASIAGRAPHY)로 아래 세 가지만 편하게 알려 주세요.</p>
+            <h2 class="card-title">운영 중 GEO 전략을 바꾸고 싶으실 때는 이렇게 요청해 주세요</h2>
+            <p class="card-sub">브랜드 성장 단계에 따라 학습 정책이나 브랜드 소개 문구를 바꾸고 싶으실 수 있습니다. 어려운 기술 용어를 고민하지 마시고 평소 소통 채널(ASIAGRAPHY 경유)로 아래 세 가지만 편하게 알려 주세요.</p>
           </div>
           <div class="card-divider"></div>
           <div class="safety-list">
             ${CHANGE_STEPS.map(
               ([num, title, desc]) => `
                 <div class="safety-row">
-                  <span class="safety-num" style="background: var(--surface)">${num}</span>
+                  <span class="safety-num is-surface">${num}</span>
                   <div class="safety-body">
                     <strong>${esc(title)}</strong>
                     <span>${esc(desc)}</span>
@@ -433,12 +894,15 @@ function renderGuideView() {
               `
             ).join('')}
           </div>
-          <p class="card-hint">가벼운 설정 변경(크롤러 정책·소개 문구 조정)과 신규 기능 추가 여부는 요청 주실 때 부담 없게 먼저 안내해 드립니다.</p>
+          <div class="guide-note-box">
+            <span class="pill pill-point pill-sm" style="flex-shrink:0; margin-top:2px">참고</span>
+            <span>크롤러 정책이나 브랜드 소개 문구 조정 같은 가벼운 설정 변경과 신규 기능 추가 여부는 요청 주실 때 부담 없게 먼저 안내해 드립니다.</span>
+          </div>
         </section>
       </div>
 
       <div class="step-actions">
-        <span class="card-hint">소요 시간 약 2~3분 · 중간 저장 자동 지원</span>
+        <button type="button" id="btn-back-welcome" class="btn btn-secondary">← 처음으로</button>
         <button type="button" id="btn-start" class="btn btn-primary">
           <span>체크리스트 시작하기</span>
           ${arrowRightSvg()}
@@ -457,18 +921,19 @@ function renderStep1Cards() {
           <span class="field-label">작성일</span>
           <input type="date" class="text-input" data-field="date" value="${esc(state.answers.date)}" />
         </label>
-        <label class="field-group">
-          <span class="field-label">담당자</span>
-          <input type="text" class="text-input" data-field="responder" value="${esc(state.answers.responder)}" placeholder="성함 또는 닉네임 (예: Jenny)" />
+        <label class="field-group" data-validate="responder">
+          <span class="field-label">담당자 <span class="req-mark" aria-label="필수">*</span></span>
+          <input type="text" class="text-input" data-field="responder" value="${esc(state.answers.responder)}" placeholder="성함 또는 닉네임 (예: Jenny)" required />
+          <span class="field-error-msg" role="alert"></span>
         </label>
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-validate="q1Public">
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.01-A</span>
-          <span class="card-hint">공개할 항목 체크</span>
+          <span class="card-hint">공개할 항목 체크 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
         <div class="card-head-left">
           <button type="button" class="select-all-btn" data-toggle-all="q1Public">${allPublicSelected ? '전체 해제' : '모두 선택'}</button>
@@ -476,42 +941,50 @@ function renderStep1Cards() {
         </div>
       </div>
       <div class="card-title-group">
-        <h2 class="card-title">AI에 기본 공개할 영역</h2>
+        <div class="card-title-row">
+          <h2 class="card-title">AI에 기본 공개할 영역</h2>
+          ${renderHelpTip('q1Public')}
+        </div>
         <p class="card-sub">고객 질문에 정확히 답할 수 있도록 공개를 권장하는 기본 영역입니다.</p>
       </div>
       <div class="card-divider"></div>
       <div class="options-list">
         ${renderCheckboxRows('q1Public', PUBLIC_AREA_OPTIONS, state.answers.q1Public)}
       </div>
+      <span class="field-error-msg" role="alert"></span>
     </section>
   `;
 }
 
 function renderStep2Cards() {
   return `
-    <section class="card">
+    <section class="card" data-validate="q1Training">
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.01-B</span>
-          <span class="card-hint">택 1</span>
+          <span class="card-hint">택 1 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
         <span class="pill pill-neutral">오픈 후 변경 가능</span>
       </div>
       <div class="card-title-group">
-        <h2 class="card-title">브랜드 글 · 저널 원문의 AI 학습 범위</h2>
+        <div class="card-title-row">
+          <h2 class="card-title">브랜드 글 · 저널 원문의 AI 학습 범위</h2>
+          ${renderHelpTip('q1Training')}
+        </div>
         <p class="card-sub">검색 추천과 질문 응답은 유지되며, 원문을 AI 모델 학습에 활용할지만 선택합니다.</p>
       </div>
       <div class="card-divider"></div>
       <div class="options-list">
         ${renderRadioRows('q1Training', TRAINING_OPTIONS, state.answers.q1Training)}
       </div>
+      <span class="field-error-msg" role="alert"></span>
     </section>
 
     <section class="card">
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.02</span>
-          <span class="card-hint">있을 때만 기입</span>
+          <span class="card-hint">선택 · 있을 때만 기입</span>
         </div>
       </div>
       <div class="card-title-group">
@@ -532,7 +1005,7 @@ function renderStep3Cards() {
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.03</span>
-          <span class="card-hint">떠오르는 키워드만 적어 주셔도 됩니다</span>
+          <span class="card-hint">선택 · 떠오르는 키워드만 적어 주셔도 됩니다</span>
         </div>
       </div>
       <div class="card-title-group">
@@ -549,20 +1022,24 @@ function renderStep3Cards() {
       </label>
     </section>
 
-    <section class="card">
+    <section class="card" data-validate="q4Order">
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.04</span>
-          <span class="card-hint">택 1</span>
+          <span class="card-hint">택 1 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
       </div>
       <div class="card-title-group">
-        <h2 class="card-title">AI 탐색 순서 및 저널(Explore) 비중</h2>
+        <div class="card-title-row">
+          <h2 class="card-title">AI 탐색 순서 및 저널(Explore) 비중</h2>
+          ${renderHelpTip('q4Order')}
+        </div>
       </div>
       <div class="card-divider"></div>
       <div class="options-list">
         ${renderRadioRows('q4Order', ORDER_OPTIONS, state.answers.q4Order)}
       </div>
+      <span class="field-error-msg" role="alert"></span>
     </section>
   `;
 }
@@ -573,21 +1050,30 @@ function renderStep4Cards() {
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.05</span>
-          <span class="card-hint">상단 복수 선택 · 하단 택 1</span>
+          <span class="card-hint">상단 복수 선택 · 하단 택 1 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
       </div>
       <div class="card-title-group">
-        <h2 class="card-title">상품 설명 강조 포인트 &amp; 프리오더 안내</h2>
+        <div class="card-title-row">
+          <h2 class="card-title">상품 설명 강조 포인트 &amp; 프리오더 안내</h2>
+          ${renderHelpTip('q5Preorder')}
+        </div>
       </div>
       <div class="card-divider"></div>
-      <div class="sub-group-label">AI 답변에 강조되면 좋은 상품 정보 (복수 선택)</div>
-      <div class="options-list">
-        ${renderCheckboxRows('q5Focus', PRODUCT_FOCUS_OPTIONS, state.answers.q5Focus)}
+      <div class="sub-block" data-validate="q5Focus">
+        <div class="sub-group-label">AI 답변에 강조되면 좋은 상품 정보 (복수 선택) <span class="req-mark" aria-label="필수">*</span></div>
+        <div class="options-list">
+          ${renderCheckboxRows('q5Focus', PRODUCT_FOCUS_OPTIONS, state.answers.q5Focus)}
+        </div>
+        <span class="field-error-msg" role="alert"></span>
       </div>
       <div class="card-divider"></div>
-      <div class="sub-group-label">출시 예정 컬러 · 프리오더 안내 방식 (택 1)</div>
-      <div class="options-list">
-        ${renderRadioRows('q5Preorder', PREORDER_OPTIONS, state.answers.q5Preorder)}
+      <div class="sub-block" data-validate="q5Preorder">
+        <div class="sub-group-label">출시 예정 컬러 · 프리오더 안내 방식 (택 1) <span class="req-mark" aria-label="필수">*</span></div>
+        <div class="options-list">
+          ${renderRadioRows('q5Preorder', PREORDER_OPTIONS, state.answers.q5Preorder)}
+        </div>
+        <span class="field-error-msg" role="alert"></span>
       </div>
     </section>
   `;
@@ -595,74 +1081,92 @@ function renderStep4Cards() {
 
 function renderStep5Cards() {
   return `
-    <section class="card">
+    <section class="card" data-validate="q6Reader">
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.06</span>
-          <span class="card-hint">택 1</span>
+          <span class="card-hint">택 1 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
       </div>
       <div class="card-title-group">
-        <h2 class="card-title">AI 전용 읽기 화면</h2>
-        <p class="card-sub">디자인 요소 없이 상품 스펙·저널·FAQ를 깔끔한 문서로 전달합니다.</p>
+        <div class="card-title-row">
+          <h2 class="card-title">AI 전용 읽기 화면</h2>
+          ${renderHelpTip('q6Reader')}
+        </div>
+        <p class="card-sub">AI가 특정 상품·저널 페이지를 열었을 때 메뉴나 디자인 코드 없이 핵심 내용만 정확히 읽게 하는 ‘깔끔한 문서 버전’입니다.</p>
       </div>
       <div class="card-divider"></div>
       <div class="options-list">
         ${renderRadioRows('q6Reader', READER_OPTIONS, state.answers.q6Reader)}
       </div>
+      <span class="field-error-msg" role="alert"></span>
     </section>
 
-    <section class="card">
+    <section class="card" data-validate="q7Search">
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.07</span>
-          <span class="card-hint">택 1</span>
+          <span class="card-hint">택 1 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
       </div>
       <div class="card-title-group">
-        <h2 class="card-title">AI 전용 사이트 내 검색</h2>
-        <p class="card-sub">AI가 스토리·저널·FAQ·정책을 자연어로 바로 찾을 수 있게 합니다.</p>
+        <div class="card-title-row">
+          <h2 class="card-title">AI 전용 사이트 내 검색</h2>
+          ${renderHelpTip('q7Search')}
+        </div>
+        <p class="card-sub">Q.06이 페이지 하나를 읽는 문서라면, Q.07은 사이트 전체에서 스토리·저널·FAQ·정책 답을 바로 찾는 ‘안내 데스크’입니다.</p>
       </div>
       <div class="card-divider"></div>
       <div class="options-list">
         ${renderRadioRows('q7Search', SEARCH_OPTIONS, state.answers.q7Search)}
       </div>
+      <span class="field-error-msg" role="alert"></span>
     </section>
   `;
 }
 
 function renderStep6Cards() {
   return `
-    <section class="card">
+    <section class="card" data-validate="q8Locale">
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.08</span>
-          <span class="card-hint">택 1</span>
+          <span class="card-hint">택 1 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
       </div>
       <div class="card-title-group">
-        <h2 class="card-title">홍콩 현지 언어(광둥어·번체) AI 노출</h2>
+        <div class="card-title-row">
+          <h2 class="card-title">홍콩 현지 언어(광둥어·번체) AI 노출</h2>
+          ${renderHelpTip('q8Locale')}
+        </div>
+        <p class="card-sub">영어 노출은 기본 포함됩니다. 주소가 하나면 AI가 영어만 주로 읽어, 번체·광둥어 주소(/zh-hk/)를 나눌지 선택합니다.</p>
       </div>
       <div class="card-divider"></div>
       <div class="options-list">
         ${renderRadioRows('q8Locale', LOCALE_OPTIONS, state.answers.q8Locale)}
       </div>
+      <span class="field-error-msg" role="alert"></span>
     </section>
 
-    <section class="card">
+    <section class="card" data-validate="q9Global">
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.09</span>
-          <span class="card-hint">택 1 · 미국·캐나다·호주 등</span>
+          <span class="card-hint">택 1 · 미국·캐나다·호주 등 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
       </div>
       <div class="card-title-group">
-        <h2 class="card-title">글로벌 AI 쇼핑 에이전트 사전 대비</h2>
+        <div class="card-title-row">
+          <h2 class="card-title">글로벌 AI 쇼핑 에이전트 사전 대비</h2>
+          ${renderHelpTip('q9Global')}
+        </div>
+        <p class="card-sub">실제 결제 연동은 미국·캐나다·호주 등 글로벌 확장 시점에 진행합니다. 지금 1차 홍콩 오픈에서 기본 구조(뼈대)만 미리 맞춰 둘지 선택합니다.</p>
       </div>
       <div class="card-divider"></div>
       <div class="options-list">
         ${renderRadioRows('q9Global', GLOBAL_OPTIONS, state.answers.q9Global)}
       </div>
+      <span class="field-error-msg" role="alert"></span>
     </section>
   `;
 }
@@ -673,7 +1177,7 @@ function renderStep7Cards() {
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">Q.10</span>
-          <span class="card-hint">2~3가지</span>
+          <span class="card-hint">선택 · 2~3가지</span>
         </div>
       </div>
       <div class="card-title-group">
@@ -699,7 +1203,7 @@ function renderStep7Cards() {
       <div class="card-head">
         <div class="card-head-left">
           <span class="pill pill-white">MEMO</span>
-          <span class="card-hint">자유 기입</span>
+          <span class="card-hint">선택 · 자유 기입</span>
         </div>
       </div>
       <div class="card-title-group">
@@ -769,7 +1273,7 @@ function renderAllView() {
       <section class="hero-block">
         <div><span class="pill pill-point">GEO CHECKLIST · 전체 보기</span></div>
         <h1 class="hero-title">AI 검색·추천(GEO) 설정 체크리스트</h1>
-        <p class="hero-desc">AI가 TANNI를 어디까지 읽고 어떻게 소개할지 편하게 체크해 주세요. 오픈 후에도 언제든 변경할 수 있습니다.</p>
+        <p class="hero-desc">AI가 TANNI를 어디까지 읽고 어떻게 소개할지 편하게 체크해 주세요. 빨간 별표(*) 항목은 필수입니다.</p>
       </section>
       <div class="stack">
         ${renderStep1Cards()}
@@ -792,144 +1296,127 @@ function renderAllView() {
 }
 
 function renderDoneView() {
-  const md = generateMarkdown();
   const r = state.submitResult;
-  const mailtoSubject = encodeURIComponent(`[TANNI GEO 체크리스트] ${state.answers.responder || '응답'} (${state.answers.date || todayIso()})`);
-  const mailtoBody = encodeURIComponent(md);
+  const statusLine =
+    r && !r.ok
+      ? `<p class="done-status-note is-warn">메일 전송 확인이 필요합니다. 잠시 후 ‘메일 다시 전송’을 눌러 주시거나 ‘A4 PDF 인쇄’로 내용을 보관해 주세요.</p>`
+      : `<p class="done-status-note">작성해 주신 내용이 담당자 메일로 전달되었습니다.</p>`;
+
   return `
-    <div class="step-view">
-      <section class="hero-block">
-        <div><span class="pill pill-point">COMPLETED</span></div>
-        <h1 class="hero-title">체크리스트가 정리되었습니다</h1>
-        <p class="hero-desc">응답 내용이 마크다운(.md) 형식으로 생성되었습니다. 아래에서 바로 내려받거나 복사하실 수 있습니다.</p>
-      </section>
-
-      <div class="stack">
-        ${
-          r
-            ? `<div class="status-banner ${r.ok ? 'is-success' : 'is-warn'}">
-                <div>
-                  <strong>${r.ok ? '이메일 전송 완료' : '이메일 자동 전송을 확인해 주세요'}</strong>
-                  <p>${esc(r.message)}</p>
-                </div>
-              </div>`
-            : ''
-        }
-
-        <div class="done-actions">
-          <button type="button" id="btn-download-md" class="btn btn-primary">.md 파일 다운로드</button>
-          <button type="button" id="btn-copy-md" class="btn btn-secondary">.md 내용 복사</button>
-          <button type="button" id="btn-print" class="btn btn-secondary">A4 인쇄 / PDF 저장</button>
-          ${
-            r && !r.ok
-              ? `<button type="button" id="btn-retry-send" class="btn btn-accent">메일 다시 전송</button>
-                 <a class="btn btn-secondary" style="text-decoration:none" href="mailto:${TARGET_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}">메일 앱으로 보내기</a>`
-              : ''
-          }
-        </div>
-
-        <section class="card card-white">
-          <div class="card-head">
-            <span class="card-hint">생성된 마크다운 (.md) 미리보기</span>
-            <span class="pill pill-neutral">tanni-geo-checklist-${esc(state.answers.date || todayIso())}.md</span>
-          </div>
-          <pre class="md-preview" id="md-preview">${esc(md)}</pre>
-        </section>
+    <div class="step-view done-screen">
+      <div class="done-logo-wrap">
+        ${tanniLogoSvg('tanni-logo tanni-logo-done')}
       </div>
-
-      <div class="step-actions">
-        <button type="button" id="btn-edit-again" class="btn btn-secondary">← 돌아가서 수정하기</button>
-        <button type="button" id="btn-reset" class="btn-ghost">새로 작성하기</button>
+      <div class="done-check-circle" aria-hidden="true">
+        ${largeCheckSvg()}
+      </div>
+      <h1 class="done-title">응답해 주셔서 감사합니다</h1>
+      <p class="done-desc">
+        소중한 의견을 남겨 주셔서 감사합니다.<br />
+        정리된 내용을 바탕으로 미팅에서 편하게 이야기 나누겠습니다.
+      </p>
+      ${statusLine}
+      <div class="done-actions">
+        <button type="button" id="btn-retry-send" class="btn btn-primary" ${state.submitting ? 'disabled' : ''}>
+          ${state.submitting ? '전송 중...' : '메일 다시 전송'}
+        </button>
+        <button type="button" id="btn-print" class="btn btn-secondary">A4 PDF 인쇄</button>
+        <button type="button" id="btn-exit" class="btn btn-secondary">나가기</button>
       </div>
     </div>
+    ${renderPrintSummary()}
   `;
 }
 
 // =========================================================================
-// Submission (FormSubmit AJAX -> asiagraphy.kr@gmail.com)
+// Background Email Delivery (FormSubmit Multipart -> .md + .pdf attachments)
 // =========================================================================
-async function submitChecklist() {
+async function sendChecklistEmail(isRetry = false) {
   state.submitting = true;
-  render();
+  render(false);
 
   const md = generateMarkdown();
   const dateStr = state.answers.date || todayIso();
   const who = state.answers.responder?.trim() || 'TANNI';
+  const safeBase = `tanni-geo-checklist-${dateStr}`;
 
   try {
+    const mdBlob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    let pdfBlob = null;
+    try {
+      pdfBlob = await generatePdfBlob();
+    } catch {
+      pdfBlob = null;
+    }
+
+    const formData = new FormData();
+    formData.append('_subject', `[TANNI GEO 체크리스트] ${who} (${dateStr})`);
+    formData.append('_template', 'basic');
+    formData.append('_captcha', 'false');
+    formData.append('작성일', dateStr);
+    formData.append('담당자', who);
+    formData.append('응답_요약', md);
+    // Distinct file field names per FormSubmit docs ("You can use several file input fields within a form")
+    formData.append('attachment_md', mdBlob, `${safeBase}.md`);
+    if (pdfBlob) {
+      formData.append('attachment_pdf', pdfBlob, `${safeBase}.pdf`);
+    }
+
     const resp = await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({
-        _subject: `[TANNI GEO 체크리스트] ${who} (${dateStr})`,
-        _template: 'basic',
-        _captcha: 'false',
-        작성일: dateStr,
-        담당자: who,
-        응답_마크다운_MD: md,
-      }),
+      body: formData,
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.ok && (data.success === 'true' || data.success === true)) {
-      state.submitResult = {
-        ok: true,
-        message: `${TARGET_EMAIL} 주소로 체크리스트(.md) 전문이 전송되었습니다.`,
-      };
+      state.submitResult = { ok: true, kind: 'sent' };
+      if (isRetry) showToast('메일이 다시 전송되었습니다.');
     } else if (data.message && /activate/i.test(data.message)) {
-      state.submitResult = {
-        ok: false,
-        message: `${TARGET_EMAIL} 메일함으로 FormSubmit 1회 승인 메일이 발송되었습니다. 승인 링크를 한 번 클릭한 뒤 ‘메일 다시 전송’을 눌러 주세요. (.md 다운로드는 지금 바로 가능합니다)`,
-      };
+      state.submitResult = { ok: false, kind: 'activate' };
+      if (isRetry) showToast('담당자 메일함에서 최초 1회 확인이 필요합니다.');
     } else {
-      state.submitResult = {
-        ok: false,
-        message: `자동 전송에 실패했습니다(${resp.status || '네트워크 확인 필요'}). 아래에서 다시 전송하거나 .md 파일을 바로 내려받아 전달해 주세요.`,
-      };
+      state.submitResult = { ok: false, kind: 'error' };
+      if (isRetry) showToast('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
     }
   } catch {
-    state.submitResult = {
-      ok: false,
-      message: '네트워크 연결 문제로 메일 전송에 실패했습니다. 연결 확인 후 다시 전송하거나 .md 파일을 바로 내려받아 전달해 주세요.',
-    };
+    state.submitResult = { ok: false, kind: 'error' };
+    if (isRetry) showToast('네트워크 연결을 확인한 뒤 다시 시도해 주세요.');
   } finally {
     state.submitting = false;
-    state.step = TOTAL_FORM_STEPS + 1;
+    state.step = STEP_DONE;
+    render(!isRetry);
+    if (!isRetry) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+async function handleSubmit() {
+  if (state.submitting) return;
+  if (!validateAllBeforeSubmit()) return;
+  await sendChecklistEmail(false);
+}
+
+function handleExit() {
+  try {
+    window.close();
+  } catch {}
+  // Browsers block window.close() on tabs not opened via script; return cleanly to Welcome
+  setTimeout(() => {
+    state.step = STEP_WELCOME;
+    state.submitResult = null;
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-}
-
-function downloadMarkdown() {
-  const md = generateMarkdown();
-  const filename = `tanni-geo-checklist-${state.answers.date || todayIso()}.md`;
-  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  showToast(`${filename} 저장됨`);
-}
-
-async function copyMarkdown() {
-  try {
-    await navigator.clipboard.writeText(generateMarkdown());
-    showToast('마크다운(.md) 내용이 복사되었습니다.');
-  } catch {
-    showToast('복사에 실패했습니다. 아래 미리보기에서 직접 선택해 주세요.');
-  }
+    showToast('체크리스트를 종료했습니다.');
+  }, 120);
 }
 
 // =========================================================================
 // Main Render & Event Binding
 // =========================================================================
 function updateHeaderAndProgress() {
+  const header = document.getElementById('site-header');
+  const progressTrack = document.getElementById('progress-track');
   const fill = document.getElementById('progress-fill');
   const counter = document.getElementById('step-counter');
   const btnGuide = document.getElementById('btn-guide');
@@ -938,14 +1425,22 @@ function updateHeaderAndProgress() {
   const floatNav = document.getElementById('floating-nav');
   const floatPrev = document.getElementById('float-prev');
   const floatNext = document.getElementById('float-next');
+  const main = document.getElementById('app-main');
 
-  const isDone = state.step > TOTAL_FORM_STEPS;
-  const isGuide = state.step === 0;
+  const isWelcome = state.step === STEP_WELCOME;
+  const isGuide = state.step === STEP_GUIDE;
+  const isDone = state.step === STEP_DONE;
+  const isCentered = isWelcome || isDone;
+
+  header.classList.toggle('is-hidden', isCentered);
+  progressTrack.classList.toggle('is-hidden', isWelcome);
+  main.classList.toggle('is-centered-shell', isCentered);
 
   let ratio = 0;
   if (isDone) ratio = 1;
-  else if (state.mode === 'all' && !isGuide) ratio = 0.85;
-  else if (!isGuide) ratio = state.step / TOTAL_FORM_STEPS;
+  else if (isWelcome || isGuide) ratio = 0;
+  else if (state.mode === 'all') ratio = 0.85;
+  else ratio = state.step / TOTAL_FORM_STEPS;
 
   fill.style.transform = `scaleX(${ratio})`;
 
@@ -960,7 +1455,7 @@ function updateHeaderAndProgress() {
   btnAll.classList.toggle('is-active', state.mode === 'all');
   btnAll.setAttribute('aria-pressed', String(state.mode === 'all'));
 
-  const showFloat = state.mode === 'step' && !isGuide && !isDone;
+  const showFloat = state.mode === 'step' && !isWelcome && !isGuide && !isDone;
   floatNav.classList.toggle('is-hidden', !showFloat);
   if (showFloat) {
     floatPrev.disabled = state.step <= 1;
@@ -968,11 +1463,20 @@ function updateHeaderAndProgress() {
   }
 }
 
+function closeAllHelpTips() {
+  document.querySelectorAll('.help-tip.is-open').forEach((el) => {
+    el.classList.remove('is-open');
+    el.querySelector('.help-tip-btn')?.setAttribute('aria-expanded', 'false');
+  });
+}
+
 function render(animate = true) {
   const main = document.getElementById('app-main');
-  if (state.step === 0) {
+  if (state.step === STEP_WELCOME) {
+    main.innerHTML = renderWelcomeView();
+  } else if (state.step === STEP_GUIDE) {
     main.innerHTML = renderGuideView();
-  } else if (state.step > TOTAL_FORM_STEPS) {
+  } else if (state.step === STEP_DONE) {
     main.innerHTML = renderDoneView();
   } else if (state.mode === 'all') {
     main.innerHTML = renderAllView();
@@ -987,25 +1491,50 @@ function render(animate = true) {
   bindMainEvents();
 }
 
+function hideToast() {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  clearTimeout(showToast._t);
+  el.classList.remove('is-open');
+}
+
 function goToStep(nextStep) {
-  state.step = Math.max(0, Math.min(TOTAL_FORM_STEPS + 1, nextStep));
+  hideToast();
+  state.step = Math.max(STEP_WELCOME, Math.min(STEP_DONE, nextStep));
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function tryAdvanceStep() {
+  if (state.step >= 1 && state.step < TOTAL_FORM_STEPS) {
+    if (!validateBeforeAdvance(state.step)) return;
+    goToStep(state.step + 1);
+  }
 }
 
 function bindMainEvents() {
   const main = document.getElementById('app-main');
 
-  // Start from Guide
+  // Welcome screen
+  main.querySelector('#btn-welcome-start')?.addEventListener('click', () => goToStep(STEP_GUIDE));
+  main.querySelector('#btn-welcome-skip-guide')?.addEventListener('click', () => goToStep(1));
+
+  // Guide navigation
+  main.querySelector('#btn-back-welcome')?.addEventListener('click', () => goToStep(STEP_WELCOME));
+  main.querySelector('#btn-guide-skip')?.addEventListener('click', () => goToStep(1));
   main.querySelector('#btn-start')?.addEventListener('click', () => goToStep(1));
+
+  // Survey step navigation (with required-field validation on forward!)
   main.querySelector('#btn-prev')?.addEventListener('click', () => goToStep(state.step - 1));
-  main.querySelector('#btn-next')?.addEventListener('click', () => goToStep(state.step + 1));
-  main.querySelector('#btn-submit')?.addEventListener('click', () => submitChecklist());
-  main.querySelector('#btn-retry-send')?.addEventListener('click', () => submitChecklist());
-  main.querySelector('#btn-download-md')?.addEventListener('click', downloadMarkdown);
-  main.querySelector('#btn-copy-md')?.addEventListener('click', copyMarkdown);
+  main.querySelector('#btn-next')?.addEventListener('click', tryAdvanceStep);
+  main.querySelector('#btn-submit')?.addEventListener('click', handleSubmit);
+
+  // Done screen (ONLY 3 buttons: 메일 다시 전송, A4 PDF 인쇄, 나가기)
+  main.querySelector('#btn-retry-send')?.addEventListener('click', () => sendChecklistEmail(true));
   main.querySelector('#btn-print')?.addEventListener('click', () => window.print());
-  main.querySelector('#btn-edit-again')?.addEventListener('click', () => goToStep(state.mode === 'all' ? 1 : TOTAL_FORM_STEPS));
+  main.querySelector('#btn-exit')?.addEventListener('click', handleExit);
+
+  // Reset (only in All View)
   main.querySelector('#btn-reset')?.addEventListener('click', () => {
     if (!window.confirm('입력한 응답을 모두 초기화할까요?')) return;
     state.answers = defaultAnswers();
@@ -1015,14 +1544,34 @@ function bindMainEvents() {
     showToast('초기화되었습니다.');
   });
 
-  // Select-all toggle for Q.01-A
+  // Circular `?` Help Tooltips (tap toggle for touch/click; hover handled in CSS)
+  main.querySelectorAll('.help-tip-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wrap = btn.closest('.help-tip');
+      const wasOpen = wrap.classList.contains('is-open');
+      closeAllHelpTips();
+      if (!wasOpen) {
+        wrap.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  // Select-all toggle for Q.01-A (in-place update to preserve sibling field states)
   main.querySelectorAll('[data-toggle-all]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.getAttribute('data-toggle-all');
       const allIds = PUBLIC_AREA_OPTIONS.map((o) => o.id);
-      state.answers[key] = state.answers[key].length === allIds.length ? [] : [...allIds];
+      const selectAll = state.answers[key].length !== allIds.length;
+      state.answers[key] = selectAll ? [...allIds] : [];
       saveAnswers();
-      render(false);
+      btn.textContent = selectAll ? '전체 해제' : '모두 선택';
+      main.querySelectorAll(`[data-multi-input="${key}"]`).forEach((input) => {
+        input.checked = selectAll;
+        input.closest('.option-row')?.classList.toggle('is-selected', selectAll);
+      });
+      if (selectAll) clearInvalid(key);
     });
   });
 
@@ -1037,7 +1586,7 @@ function bindMainEvents() {
       state.answers[field] = [...set];
       saveAnswers();
       input.closest('.option-row')?.classList.toggle('is-selected', input.checked);
-      // Update select-all button label if Q.01-A
+      if (state.answers[field].length > 0) clearInvalid(field);
       if (field === 'q1Public') {
         const toggleBtn = main.querySelector('[data-toggle-all="q1Public"]');
         if (toggleBtn) {
@@ -1056,18 +1605,21 @@ function bindMainEvents() {
       main.querySelectorAll(`[data-single="${field}"]`).forEach((row) => {
         row.classList.toggle('is-selected', row.getAttribute('data-val') === input.value);
       });
+      clearInvalid(field);
     });
   });
 
   // Standard text/date/textarea fields
   main.querySelectorAll('[data-field]').forEach((el) => {
     el.addEventListener('input', () => {
-      state.answers[el.getAttribute('data-field')] = el.value;
+      const key = el.getAttribute('data-field');
+      state.answers[key] = el.value;
       saveAnswers();
+      if (el.value.trim()) clearInvalid(key);
     });
   });
 
-  // Inline write-in inputs inside options (auto-select option when typing!)
+  // Inline write-in inputs inside options (auto-select option & clear error when typing)
   main.querySelectorAll('[data-inline-text]').forEach((el) => {
     el.addEventListener('click', (e) => e.stopPropagation());
     el.addEventListener('input', () => {
@@ -1086,6 +1638,7 @@ function bindMainEvents() {
           const cb = row.querySelector('input[type="checkbox"]');
           if (cb) cb.checked = true;
         }
+        clearInvalid(autoMulti);
       }
       if (autoSingle && el.value.trim()) {
         state.answers[autoSingle] = autoVal;
@@ -1095,6 +1648,7 @@ function bindMainEvents() {
           const rb = row.querySelector('input[type="radio"]');
           if (rb) rb.checked = match;
         });
+        clearInvalid(autoSingle);
       }
       saveAnswers();
     });
@@ -1102,31 +1656,36 @@ function bindMainEvents() {
 }
 
 // Persistent header & floating nav listeners
-document.getElementById('brand-home').addEventListener('click', () => goToStep(0));
+document.getElementById('brand-home').addEventListener('click', () => goToStep(STEP_WELCOME));
 document.getElementById('btn-guide').addEventListener('click', () => {
-  goToStep(state.step === 0 ? 1 : 0);
+  goToStep(state.step === STEP_GUIDE ? 1 : STEP_GUIDE);
 });
 document.getElementById('mode-step').addEventListener('click', () => {
   state.mode = 'step';
-  if (state.step === 0) state.step = 1;
-  if (state.step > TOTAL_FORM_STEPS) state.step = 1;
+  if (state.step <= STEP_GUIDE || state.step >= STEP_DONE) state.step = 1;
   render();
 });
 document.getElementById('mode-all').addEventListener('click', () => {
   state.mode = 'all';
-  if (state.step === 0 || state.step > TOTAL_FORM_STEPS) state.step = 1;
+  if (state.step <= STEP_GUIDE || state.step >= STEP_DONE) state.step = 1;
   render();
 });
 document.getElementById('float-prev').addEventListener('click', () => goToStep(state.step - 1));
-document.getElementById('float-next').addEventListener('click', () => goToStep(state.step + 1));
+document.getElementById('float-next').addEventListener('click', tryAdvanceStep);
+
+document.addEventListener('click', closeAllHelpTips);
 
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeAllHelpTips();
+    return;
+  }
   if (state.mode !== 'step') return;
   const tag = (e.target?.tagName || '').toLowerCase();
   if (tag === 'textarea' || tag === 'input') return;
-  if (e.key === 'ArrowRight' && state.step < TOTAL_FORM_STEPS) {
-    goToStep(state.step + 1);
-  } else if (e.key === 'ArrowLeft' && state.step > 0 && state.step <= TOTAL_FORM_STEPS) {
+  if (e.key === 'ArrowRight' && state.step >= 1 && state.step < TOTAL_FORM_STEPS) {
+    tryAdvanceStep();
+  } else if (e.key === 'ArrowLeft' && state.step > 1 && state.step <= TOTAL_FORM_STEPS) {
     goToStep(state.step - 1);
   }
 });
