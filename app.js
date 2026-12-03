@@ -240,15 +240,7 @@ function arrowRightSvg() {
 function renderHelpTip(key) {
   const tip = HELP_TIPS[key];
   if (!tip) return '';
-  return `
-    <span class="help-tip" data-help-tip="${key}">
-      <button type="button" class="help-tip-btn" aria-label="${esc(tip.title)} 상세 설명 보기" aria-expanded="false">?</button>
-      <span class="help-tip-pop" role="tooltip">
-        <strong>${esc(tip.title)}</strong>
-        ${esc(tip.body)}
-      </span>
-    </span>
-  `;
+  return `<span class="help-tip" data-help-tip="${key}"><button type="button" class="help-tip-btn" aria-label="${esc(tip.title)} 상세 설명 보기" aria-expanded="false">?</button><span class="help-tip-pop" role="tooltip"><strong>${esc(tip.title)}</strong><span class="help-tip-body">${esc(tip.body)}</span></span></span>`;
 }
 
 function showToast(msg) {
@@ -756,33 +748,30 @@ function renderRadioRows(field, options, selectedVal) {
 function renderWelcomeView() {
   const resumed = hasSavedProgress(state.answers);
   return `
-    <div class="step-view welcome-screen">
-      <div class="welcome-logo-wrap">
-        ${tanniLogoSvg('tanni-logo tanni-logo-welcome')}
+    <div class="step-view cover-stage welcome-screen">
+      <div class="cover-card">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <div class="cover-top">
+          ${tanniLogoSvg('tanni-logo tanni-logo-welcome')}
+          <span class="cover-kicker">GEO CHECKLIST</span>
+        </div>
+        <div class="cover-body">
+          <p class="cover-greeting">안녕하세요, TANNI 팀.</p>
+          <h1 class="cover-title">AI 검색 · 추천 방향 확인서</h1>
+          <p class="cover-desc">
+            ChatGPT나 Perplexity 같은 AI가 고객에게 TANNI를 추천할 때,
+            어떤 정보를 공개하고 어떤 방향으로 소개할지 선택하는 체크리스트입니다.
+          </p>
+          <div class="cover-footer-row">
+            <span class="cover-meta-text">${resumed ? '이전 응답이 저장되어 있습니다 · 총 7단계' : '약 3분 소요 · 총 7단계'}</span>
+            <button type="button" id="btn-welcome-start" class="btn btn-primary btn-cover-start">
+              <span>${resumed ? '이어서 시작하기' : '시작하기'}</span>
+              ${arrowRightSvg()}
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="welcome-badge">
-        <span class="pill pill-point">GEO CHECKLIST</span>
-      </div>
-      <h1 class="welcome-title">안녕하세요, TANNI 팀.<br />AI 검색 · 추천 방향을 함께 정해 볼까요?</h1>
-      <p class="welcome-desc">
-        ChatGPT나 Perplexity 같은 AI가 고객에게 TANNI를 소개할 때,
-        어디까지 보여 주고 어떤 결로 설명할지 편하게 선택해 주시는 체크리스트입니다.
-      </p>
-      <div class="welcome-meta">
-        <span class="meta-chip"><span class="meta-chip-dot"></span>소요 시간 약 2~3분</span>
-        <span class="meta-chip"><span class="meta-chip-dot"></span>중간 자동 저장</span>
-        <span class="meta-chip"><span class="meta-chip-dot"></span>오픈 후 변경 가능</span>
-      </div>
-      <div class="welcome-cta-group">
-        <button type="button" id="btn-welcome-start" class="btn btn-primary btn-start-lg">
-          <span>${resumed ? '이어서 시작하기' : '시작하기'}</span>
-          ${arrowRightSvg()}
-        </button>
-        <button type="button" id="btn-welcome-skip-guide" class="welcome-sub-link">
-          1분 가이드 건너뛰고 바로 체크하기
-        </button>
-        ${resumed ? '<p class="welcome-resume-note">이전에 작성하던 응답이 자동으로 저장되어 있습니다.</p>' : ''}
-      </div>
+      <span class="cover-colophon">TANNI · ASIAGRAPHY</span>
     </div>
   `;
 }
@@ -793,7 +782,7 @@ function renderGuideView() {
       <section class="hero-block">
         <div class="hero-top-row">
           <span class="pill pill-point">CONCEPT GUIDE</span>
-          <button type="button" id="btn-guide-skip" class="welcome-sub-link">바로 체크리스트로 이동 →</button>
+          <button type="button" id="btn-guide-skip" class="guide-skip-link">바로 체크리스트로 이동 →</button>
         </div>
         <h1 class="hero-title">한눈에 보는 SEO와 GEO</h1>
         <p class="hero-desc">검색엔진(SEO)과 AI 검색(GEO)의 차이를 1분 안에 이해할 수 있도록 정리했습니다.</p>
@@ -976,7 +965,6 @@ function renderStep2Cards() {
           <span class="pill pill-white">Q.01-B</span>
           <span class="card-hint">택 1 <span class="req-mark" aria-label="필수">*</span></span>
         </div>
-        <span class="pill pill-neutral">오픈 후 변경 가능</span>
       </div>
       <div class="card-title-group">
         <div class="card-title-row">
@@ -1238,7 +1226,7 @@ function renderStep7Cards() {
 
 const STEP_META = [
   null,
-  { title: 'AI 검색·추천(GEO) 설정 체크리스트', desc: 'AI가 TANNI를 어디까지 읽고 어떻게 소개할지 편하게 체크해 주세요. 오픈 후에도 언제든 변경할 수 있습니다.', render: renderStep1Cards },
+  { title: 'AI 검색·추천(GEO) 설정 체크리스트', desc: 'AI가 TANNI를 어디까지 읽고 어떻게 소개할지 항목별로 선택해 주세요.', render: renderStep1Cards },
   { title: '01 · AI 학습 범위 & 제외 페이지', render: renderStep2Cards },
   { title: '02 · AI가 TANNI를 소개하는 방식', render: renderStep3Cards },
   { title: '02 · 상품 설명 강조 & 프리오더 안내', render: renderStep4Cards },
@@ -1294,7 +1282,7 @@ function renderAllView() {
       <section class="hero-block">
         <div><span class="pill pill-point">GEO CHECKLIST · 전체 보기</span></div>
         <h1 class="hero-title">AI 검색·추천(GEO) 설정 체크리스트</h1>
-        <p class="hero-desc">AI가 TANNI를 어디까지 읽고 어떻게 소개할지 편하게 체크해 주세요. 빨간 별표(*) 항목은 필수입니다.</p>
+        <p class="hero-desc">AI가 TANNI를 어디까지 읽고 어떻게 소개할지 항목별로 선택해 주세요. 빨간 별표(*) 항목은 필수입니다.</p>
       </section>
       <div class="stack">
         ${renderStep1Cards()}
@@ -1318,32 +1306,35 @@ function renderAllView() {
 
 function renderDoneView() {
   const r = state.submitResult;
-  const statusLine =
-    r && !r.ok
-      ? `<p class="done-status-note is-warn">메일 전송 확인이 필요합니다. 잠시 후 ‘메일 다시 전송’을 눌러 주시거나 ‘A4 PDF 인쇄’로 내용을 보관해 주세요.</p>`
-      : `<p class="done-status-note">작성해 주신 내용이 담당자 메일로 전달되었습니다.</p>`;
+  const isWarn = Boolean(r && !r.ok);
+  const messageHtml = isWarn
+    ? '메일 전송 확인이 필요합니다.<br />잠시 후 ‘메일 다시 전송’을 누르거나 ‘A4 PDF 인쇄’로 보관해 주세요.'
+    : '작성해 주신 내용이 담당자 메일로 전달되었습니다.<br />정리된 내용을 바탕으로 미팅에서 편하게 이야기 나누겠습니다.';
 
   return `
-    <div class="step-view done-screen">
-      <div class="done-logo-wrap">
-        ${tanniLogoSvg('tanni-logo tanni-logo-done')}
+    <div class="step-view cover-stage done-screen">
+      <div class="cover-card">
+        <div class="cover-accent" aria-hidden="true"></div>
+        <div class="done-body">
+          <div class="done-logo-wrap">
+            ${tanniLogoSvg('tanni-logo tanni-logo-done')}
+          </div>
+          <div class="done-check-circle" aria-hidden="true">
+            ${largeCheckSvg()}
+          </div>
+          <h1 class="done-title">응답해 주셔서 감사합니다</h1>
+          <p class="done-desc ${isWarn ? 'is-warn' : ''}">${messageHtml}</p>
+          <div class="done-divider" aria-hidden="true"></div>
+          <div class="done-actions">
+            <button type="button" id="btn-retry-send" class="btn btn-primary" ${state.submitting ? 'disabled' : ''}>
+              ${state.submitting ? '전송 중...' : '메일 다시 전송'}
+            </button>
+            <button type="button" id="btn-print" class="btn btn-secondary">A4 PDF 인쇄</button>
+            <button type="button" id="btn-exit" class="btn btn-secondary">나가기</button>
+          </div>
+        </div>
       </div>
-      <div class="done-check-circle" aria-hidden="true">
-        ${largeCheckSvg()}
-      </div>
-      <h1 class="done-title">응답해 주셔서 감사합니다</h1>
-      <p class="done-desc">
-        소중한 의견을 남겨 주셔서 감사합니다.<br />
-        정리된 내용을 바탕으로 미팅에서 편하게 이야기 나누겠습니다.
-      </p>
-      ${statusLine}
-      <div class="done-actions">
-        <button type="button" id="btn-retry-send" class="btn btn-primary" ${state.submitting ? 'disabled' : ''}>
-          ${state.submitting ? '전송 중...' : '메일 다시 전송'}
-        </button>
-        <button type="button" id="btn-print" class="btn btn-secondary">A4 PDF 인쇄</button>
-        <button type="button" id="btn-exit" class="btn btn-secondary">나가기</button>
-      </div>
+      <span class="cover-colophon">TANNI · ASIAGRAPHY</span>
     </div>
     ${renderPrintSummary()}
   `;
@@ -1457,6 +1448,7 @@ function updateHeaderAndProgress() {
   header.classList.toggle('is-hidden', isCentered);
   progressTrack.classList.toggle('is-hidden', isWelcome);
   main.classList.toggle('is-centered-shell', isCentered);
+  document.body.classList.toggle('is-cover-mode', isCentered);
 
   let ratio = 0;
   if (isDone) ratio = 1;
@@ -1539,7 +1531,6 @@ function bindMainEvents() {
 
   // Welcome screen
   main.querySelector('#btn-welcome-start')?.addEventListener('click', () => goToStep(STEP_GUIDE));
-  main.querySelector('#btn-welcome-skip-guide')?.addEventListener('click', () => goToStep(1));
 
   // Guide navigation
   main.querySelector('#btn-back-welcome')?.addEventListener('click', () => goToStep(STEP_WELCOME));

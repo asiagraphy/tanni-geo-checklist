@@ -67,6 +67,20 @@ button {
   padding: 0;
 }
 
+.guide-skip-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sub);
+  padding: 5px 10px;
+  border-radius: 6px;
+  transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+
+.guide-skip-link:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
 /* Official TANNI SVG Logo */
 .tanni-logo {
   display: block;
@@ -214,19 +228,26 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-/* Main Shell */
+body.is-cover-mode {
+  background-color: var(--surface);
+}
+
 .main-shell {
+  position: relative;
+  z-index: 20;
   max-width: 780px;
   margin: 0 auto;
   padding: 44px 24px 120px;
 }
 
 .main-shell.is-centered-shell {
+  max-width: 100%;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 48px 24px;
+  padding: 40px 20px;
 }
 
 .step-view {
@@ -244,163 +265,183 @@ button {
   }
 }
 
-/* Welcome & Done Centered Screens (Walla-inspired) */
-.welcome-screen,
-.done-screen {
+/* Cover & Ending Architectural Sheets (Smore × TANNI Editorial) */
+.cover-stage {
   width: 100%;
-  max-width: 540px;
-  margin: 0 auto;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.cover-card {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid rgba(20, 20, 22, 0.08);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px -28px rgba(20, 20, 22, 0.14);
+}
+
+.cover-accent {
+  height: 4px;
+  width: 100%;
+  background: var(--point);
+}
+
+.cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 26px 40px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cover-kicker {
+  font-family: 'Inter', var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.cover-body {
+  padding: 40px 40px 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.cover-greeting {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+  margin-bottom: 10px;
+}
+
+.cover-title {
+  font-size: clamp(23px, 3.6vw, 28px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+.cover-desc {
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--sub);
+  margin-bottom: 32px;
+}
+
+.cover-footer-row {
+  width: 100%;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cover-meta-text {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-cover-start {
+  height: 48px;
+  padding: 0 28px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.cover-colophon {
+  font-family: 'Inter', var(--font-sans);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+/* Done Card (Centered Clean Thank-You) */
+.done-body {
+  padding: 48px 40px 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 
-.welcome-logo-wrap {
-  margin-bottom: 28px;
-}
-
-.welcome-badge {
-  margin-bottom: 18px;
-}
-
-.welcome-title {
-  font-size: clamp(24px, 4vw, 32px);
-  font-weight: 700;
-  line-height: 1.38;
-  color: var(--ink);
-  margin-bottom: 16px;
-}
-
-.welcome-desc {
-  font-size: 15.5px;
-  line-height: 1.75;
-  color: var(--sub);
-  max-width: 500px;
-  margin-bottom: 28px;
-}
-
-.welcome-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 36px;
-}
-
-.meta-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 9999px;
-  background: var(--surface);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--sub);
-}
-
-.meta-chip-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  background: var(--ink);
-  opacity: 0.35;
-}
-
-.welcome-cta-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-
-.btn-start-lg {
-  height: 52px;
-  min-width: 220px;
-  padding: 0 32px;
-  border-radius: 10px;
-  font-size: 15.5px;
-  font-weight: 600;
-}
-
-.welcome-resume-note {
-  margin-top: 4px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.welcome-sub-link {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--sub);
-  padding: 6px 12px;
-  border-radius: 6px;
-  transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out);
-}
-
-.welcome-sub-link:hover {
-  color: var(--ink);
-  background: var(--surface);
-}
-
-/* Done Screen (Clean Centered Thank-You) */
 .done-logo-wrap {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .done-check-circle {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 9999px;
   background: var(--point);
   color: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .done-title {
-  font-size: clamp(24px, 3.8vw, 30px);
+  font-size: clamp(22px, 3.4vw, 26px);
   font-weight: 700;
   line-height: 1.38;
+  letter-spacing: -0.025em;
   color: var(--ink);
-  margin-bottom: 14px;
-}
-
-.done-desc {
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--sub);
-  max-width: 420px;
   margin-bottom: 12px;
 }
 
-.done-status-note {
-  font-size: 13px;
-  line-height: 1.6;
+.done-desc {
+  font-size: 14.5px;
+  line-height: 1.75;
   color: var(--sub);
-  background: var(--surface);
-  padding: 10px 16px;
-  border-radius: 8px;
-  max-width: 440px;
-  margin-top: 8px;
+  max-width: 380px;
 }
 
-.done-status-note.is-warn {
-  border: 1px solid var(--line-strong);
+.done-desc.is-warn {
   color: var(--ink);
+}
+
+.done-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+  margin: 32px 0 24px;
 }
 
 .done-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin-top: 32px;
+  gap: 8px;
+  width: 100%;
+}
+
+.done-actions .btn {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 13.5px;
+}
+
+.tanni-logo-welcome {
+  height: 22px;
+}
+
+.tanni-logo-done {
+  height: 20px;
 }
 
 /* Pills & Badges */
@@ -625,15 +666,19 @@ button {
   color: #f4f4f6;
   font-size: 12.8px;
   font-weight: 400;
-  line-height: 1.68;
+  line-height: 1.66;
   text-align: left;
-  white-space: pre-line;
   box-shadow: 0 14px 32px rgba(20, 20, 22, 0.2);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   z-index: 60;
   transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), visibility 180ms;
+}
+
+.help-tip-body {
+  display: block;
+  white-space: pre-line;
 }
 
 .help-tip-pop::after {
@@ -1127,7 +1172,7 @@ button {
   bottom: 24px;
   display: flex;
   gap: 8px;
-  z-index: 25;
+  z-index: 15;
 }
 
 .floating-nav.is-hidden {
@@ -1196,13 +1241,36 @@ button {
     height: 15px;
   }
   .tanni-logo-welcome {
-    height: 30px;
+    height: 19px;
   }
   .main-shell {
     padding: 28px 16px 100px;
   }
   .main-shell.is-centered-shell {
-    padding: 36px 18px;
+    padding: 24px 16px;
+  }
+  .cover-top {
+    padding: 22px 24px 18px;
+  }
+  .cover-body {
+    padding: 30px 24px 30px;
+  }
+  .cover-footer-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .btn-cover-start {
+    width: 100%;
+  }
+  .done-body {
+    padding: 36px 24px 30px;
+  }
+  .done-actions {
+    flex-direction: column;
+  }
+  .done-actions .btn {
+    width: 100%;
   }
   .card {
     padding: 20px 18px;
@@ -1242,8 +1310,6 @@ button {
   }
   .done-actions {
     flex-direction: column;
-    width: 100%;
-    max-width: 280px;
   }
   .done-actions .btn {
     width: 100%;
@@ -1271,12 +1337,16 @@ button {
   .site-header,
   .floating-nav,
   .step-actions,
+  .cover-stage,
   .done-screen,
   .welcome-screen,
   .select-all-btn,
   .help-tip,
   .toast {
     display: none !important;
+  }
+  body.is-cover-mode {
+    background: #ffffff !important;
   }
   .main-shell,
   .main-shell.is-centered-shell {
