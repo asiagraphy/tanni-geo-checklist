@@ -75,6 +75,12 @@ const SAFETY_DEFAULTS = [
   ['05', 'AI 유입 확인 환경', '오픈 후 ChatGPT·Perplexity 등 AI 검색을 통해 들어온 방문과 구매 흐름을 확인할 수 있습니다.'],
 ];
 
+const CHANGE_STEPS = [
+  ['01', '바꾸고 싶은 방향 한 줄', '예: “다음 달부터 저널 글은 AI 학습을 막고 싶어요”, “새 캠페인 페이지는 검색에서 빼 주세요”, “브랜드 소개 문구를 고쳐 주세요”'],
+  ['02', '적용 대상과 원하시는 시점', '예: 사이트 전체 / 특정 저널이나 상품 / 다음 신상품 출시 전까지'],
+  ['03', '바뀐 뒤 기대하시는 모습', '예: “ChatGPT에서 우리 브랜드 설명이 새 문구대로 나오면 좋겠어요”'],
+];
+
 const TOTAL_FORM_STEPS = 7; // Steps 1..7 are form steps; 0 = Guide; 8 = Done
 
 function todayIso() {
@@ -406,6 +412,28 @@ function renderGuideView() {
               `
             ).join('')}
           </div>
+        </section>
+
+        <section class="card card-white">
+          <div class="card-title-group">
+            <h2 class="card-title">운영 중 GEO 전략을 바꾸고 싶을 때</h2>
+            <p class="card-sub">어려운 기술 용어를 고민하지 마시고 평소 소통 채널(ASIAGRAPHY)로 아래 세 가지만 편하게 알려 주세요.</p>
+          </div>
+          <div class="card-divider"></div>
+          <div class="safety-list">
+            ${CHANGE_STEPS.map(
+              ([num, title, desc]) => `
+                <div class="safety-row">
+                  <span class="safety-num" style="background: var(--surface)">${num}</span>
+                  <div class="safety-body">
+                    <strong>${esc(title)}</strong>
+                    <span>${esc(desc)}</span>
+                  </div>
+                </div>
+              `
+            ).join('')}
+          </div>
+          <p class="card-hint">가벼운 설정 변경(크롤러 정책·소개 문구 조정)과 신규 기능 추가 여부는 요청 주실 때 부담 없게 먼저 안내해 드립니다.</p>
         </section>
       </div>
 
