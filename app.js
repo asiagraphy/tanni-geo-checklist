@@ -1356,24 +1356,25 @@ async function sendChecklistEmail(isRetry = false) {
     formData.append('작성일', dateStr);
     formData.append('담당자', who);
     formData.append('응답_요약', md);
-    // Distinct file field names per FormSubmit docs ("You can use several file input fields within a form")
-    formData.append('attachment_md', mdBlob, `${safeBase}.md`);
+    // Standard FormSubmit endpoint (non-/ajax/) processes multiple file attachments cleanly
     if (pdfBlob) {
-      formData.append('attachment_pdf', pdfBlob, `${safeBase}.pdf`);
+      formData.append('attachment', pdfBlob, `${safeBase}.pdf`);
+      formData.append('attachment2', mdBlob, `${safeBase}.md`);
+    } else {
+      formData.append('attachment', mdBlob, `${safeBase}.md`);
     }
 
-    const resp = await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
+    const resp = await fetch(`https://formsubmit.co/${TARGET_EMAIL}`, {
       method: 'POST',
-      headers: {
-        Accept: 'application/json',
-      },
       body: formData,
     });
-    const data = await resp.json().catch(() => ({}));
-    if (resp.ok && (data.success === 'true' || data.success === true)) {
+    const text = await resp.text().catch(() => '');
+    const needsActivation = /needs activation|activate form/i.test(text);
+    const hasError = /unable to submit|something went wrong|invalid/i.test(text);
+    if (resp.ok && !needsActivation && !hasError) {
       state.submitResult = { ok: true, kind: 'sent' };
       if (isRetry) showToast('메일이 다시 전송되었습니다.');
-    } else if (data.message && /activate/i.test(data.message)) {
+    } else if (needsActivation) {
       state.submitResult = { ok: false, kind: 'activate' };
       if (isRetry) showToast('담당자 메일함에서 최초 1회 확인이 필요합니다.');
     } else {
